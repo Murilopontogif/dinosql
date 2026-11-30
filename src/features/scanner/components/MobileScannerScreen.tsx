@@ -325,8 +325,8 @@ export function MobileScannerScreen() {
                 <div className="font-display font-extrabold text-sm truncate">
                   {lastUnlockedPiece.nomeExibicao}
                 </div>
-                <div className="text-xs text-slate-600 font-mono">
-                  Tag: {lastUnlockedPiece.tagUid}
+                <div className="text-xs text-emerald-800 font-bold">
+                  ✓ Fóssil Adicionado à Mochila!
                 </div>
               </div>
             </div>
@@ -347,7 +347,7 @@ export function MobileScannerScreen() {
             type="text"
             value={manualCode}
             onChange={(e) => setManualCode(e.target.value)}
-            placeholder="Digitar código ex: SPIN_CRANIO"
+            placeholder="Digitar código da tag NFC..."
             className="flex-1 px-4 py-3 rounded-2xl bg-white/10 border border-white/25 text-white placeholder:text-white/50 font-mono text-xs uppercase outline-none focus:border-amber-300 min-h-[46px]"
           />
           <button
@@ -421,9 +421,11 @@ export function MobileScannerScreen() {
                           <span className="font-display font-bold text-xs leading-tight">
                             {PART_LABELS[p.tipoParte].titulo}
                           </span>
-                          <span className="text-[9px] font-mono opacity-60 mt-0.5">
-                            {isUnl ? "✓ Escaneado" : p.tagUid}
-                          </span>
+                          {isUnl && (
+                            <span className="text-[9px] font-mono font-bold text-emerald-300 mt-0.5">
+                              ✓ Escaneado
+                            </span>
+                          )}
                         </div>
                       );
                     })}

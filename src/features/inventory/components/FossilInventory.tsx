@@ -114,7 +114,7 @@ export function FossilInventory({
               title={
                 isUnlocked
                   ? `${piece.nomeExibicao} desbloqueado! Clique para encaixar no estúdio`
-                  : `${piece.nomeExibicao} bloqueado (${piece.tagUid}). Escaneie a tag NFC!`
+                  : `${piece.nomeExibicao} bloqueado. Escaneie a tag NFC!`
               }
             >
               {/* Miniatura recortada do PNG real do fóssil */}
