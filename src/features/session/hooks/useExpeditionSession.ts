@@ -237,10 +237,10 @@ export function useExpeditionSession(options: UseExpeditionSessionOptions = {}) 
       }
 
       try {
-        const res = await fetch("/api/scan", {
+        const res = await fetch("/api/session", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ tagUid: fossil.tagUid }),
+          body: JSON.stringify({ action: "scan", tagUid: fossil.tagUid }),
         });
         if (res.ok) {
           const data = await res.json();
@@ -285,7 +285,7 @@ export function useExpeditionSession(options: UseExpeditionSessionOptions = {}) 
 
   const unlockAllFossils = useCallback(async () => {
     try {
-      const res = await fetch("/api/scan", {
+      const res = await fetch("/api/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "unlock_all" }),
@@ -309,7 +309,7 @@ export function useExpeditionSession(options: UseExpeditionSessionOptions = {}) 
 
   const resetOnlyFossils = useCallback(async () => {
     try {
-      const res = await fetch("/api/scan", {
+      const res = await fetch("/api/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "reset_fossils" }),
@@ -337,12 +337,12 @@ export function useExpeditionSession(options: UseExpeditionSessionOptions = {}) 
     async (dinoCode: DinoCode) => {
       if (!session) return;
       try {
-        const res = await fetch("/api/reconstruct", {
+        const res = await fetch("/api/session", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            action: "awaken_dino",
             dinoCode,
-            unlockedTags: session.unlockedTags,
           }),
         });
         if (res.ok) {

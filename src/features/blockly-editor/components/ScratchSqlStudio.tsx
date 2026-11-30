@@ -39,6 +39,7 @@ interface ScratchSqlStudioProps {
   onExecuteQuery: () => void;
   isHackerMode?: boolean;
   onOpenScannerModal?: () => void;
+  backpackPulse?: boolean;
 }
 
 type LeftTab = "blocks" | "backpack" | "tables";
@@ -58,6 +59,7 @@ export function ScratchSqlStudio({
   onExecuteQuery,
   isHackerMode = false,
   onOpenScannerModal,
+  backpackPulse = false,
 }: ScratchSqlStudioProps) {
   const [activeTab, setActiveTab] = useState<LeftTab>("blocks");
   const [activeCategory, setActiveCategory] = useState<BlockCategory>("all");
@@ -181,18 +183,25 @@ export function ScratchSqlStudio({
           </button>
 
           <button
+            id="dinosql-backpack-tab-btn"
             type="button"
             onClick={() => {
               soundEngine.playClick();
               setActiveTab("backpack");
             }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-t-xl font-display font-bold text-xs border-t-2 border-x-2 transition ${
-              activeTab === "backpack"
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-t-xl font-display font-bold text-xs border-t-2 border-x-2 transition-all duration-300 ${
+              backpackPulse
+                ? "bg-amber-200 text-amber-950 border-amber-500 ring-4 ring-amber-400/70 scale-110 -mb-[1px] z-10 shadow-md"
+                : activeTab === "backpack"
                 ? "bg-white text-emerald-950 border-emerald-900/15 -mb-[1px]"
                 : "bg-emerald-900/5 text-slate-600 border-transparent hover:bg-white/60"
             }`}
           >
-            <Backpack className="w-3.5 h-3.5 text-amber-600" />
+            <Backpack
+              className={`w-3.5 h-3.5 text-amber-600 transition-transform ${
+                backpackPulse ? "scale-125 animate-bounce" : ""
+              }`}
+            />
             <span>Mochila ({unlockedTags.length}/15)</span>
           </button>
 

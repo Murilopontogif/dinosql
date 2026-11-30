@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Sparkles, Compass } from "lucide-react";
@@ -21,15 +21,25 @@ import {
 } from "@/features/blockly-editor/generators/sqlGenerator";
 import { DinoStage3D } from "@/features/dino-stage/components/DinoStage3D";
 import { ScannerPairingModal } from "@/features/scanner/components/ScannerPairingModal";
+import {
+  SpinosaurusDiscoveryOverlay,
+  isSpinosaurusAnimatedTag,
+} from "@/features/inventory/components/SpinosaurusDiscoveryOverlay";
 import { soundEngine } from "@/lib/audio/soundEngine";
 
 export default function StudioPage() {
   const router = useRouter();
   const [scanToast, setScanToast] = useState<string | null>(null);
+  const [discoveryQueue, setDiscoveryQueue] = useState<string[]>([]);
+  const [isPageVisible, setIsPageVisible] = useState<boolean>(true);
+  const [backpackPulse, setBackpackPulse] = useState<boolean>(false);
+
+  const seenTagsRef = useRef<Set<string>>(new Set());
+  const initializedSeenRef = useRef<boolean>(false);
 
   const handleIncomingScanNotification = useCallback((tagUid: string) => {
     const piece = getFossilByTag(tagUid);
-    if (piece) {
+    if (piece && !isSpinosaurusAnimatedTag(piece.tagUid)) {
       soundEngine.playScanLaser();
       setScanToast(`📡 Novo Fóssil Desbloqueado: ${piece.nomeExibicao}!`);
       setTimeout(() => setScanToast(null), 3800);
@@ -48,6 +58,49 @@ export default function StudioPage() {
     enableRealtimePoll: true,
     onNewTagScanned: handleIncomingScanNotification,
   });
+
+  // Garante que se a tag for lida enquanto esta aba estiver em segundo plano, a animação espera a aba ficar visível
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const updateVisibility = () => {
+      setIsPageVisible(document.visibilityState === "visible");
+    };
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
+
+  // Detecta novas peças do Espinossauro descobertas e coloca na fila de animação 3D -> Mochila
+  useEffect(() => {
+    if (isLoading || !session) return;
+
+    if (!initializedSeenRef.current) {
+      seenTagsRef.current = new Set(session.unlockedTags);
+      initializedSeenRef.current = true;
+      return;
+    }
+
+    if (session.unlockedTags.length === 0) {
+      seenTagsRef.current.clear();
+      setDiscoveryQueue([]);
+      return;
+    }
+
+    const newlyAdded = session.unlockedTags.filter(
+      (tag) => !seenTagsRef.current.has(tag)
+    );
+    if (newlyAdded.length === 0) return;
+
+    newlyAdded.forEach((tag) => seenTagsRef.current.add(tag));
+
+    // Ignora desbloqueio em massa de todas as 15 peças de uma só vez
+    if (newlyAdded.length > 3) return;
+
+    const spinoParts = newlyAdded.filter((tag) => isSpinosaurusAnimatedTag(tag));
+    if (spinoParts.length > 0) {
+      setDiscoveryQueue((prev) => [...prev, ...spinoParts]);
+    }
+  }, [isLoading, session]);
 
   const [workspace, setWorkspace] = useState<SqlWorkspaceState>({
     hasStartHat: false,
@@ -208,6 +261,18 @@ export default function StudioPage() {
         </div>
       )}
 
+      {/* Animação 3D das 3 peças STL do Espinossauro surgindo na tela e voando para a Mochila */}
+      <SpinosaurusDiscoveryOverlay
+        tagUid={isPageVisible && discoveryQueue.length > 0 ? discoveryQueue[0] : null}
+        onArriveAtBackpack={() => {
+          setBackpackPulse(true);
+          setTimeout(() => setBackpackPulse(false), 850);
+        }}
+        onComplete={() => {
+          setDiscoveryQueue((prev) => prev.slice(1));
+        }}
+      />
+
       {/* Corpo Principal com Área do Dino em Quadrado e Abas de Blocos/Mochila */}
       <main className="flex-1 min-h-0 p-2 sm:p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 max-w-[1920px] w-full mx-auto">
         {/* Esquerda (7/12): Editor de Blocos, Mochila e Tabelas */}
@@ -219,6 +284,7 @@ export default function StudioPage() {
             onExecuteQuery={handleExecuteQuery}
             isHackerMode={hackerModeOpen}
             onOpenScannerModal={() => setScannerModalOpen(true)}
+            backpackPulse={backpackPulse}
           />
         </section>
 
@@ -249,7 +315,7 @@ export default function StudioPage() {
         onClose={() => setScannerModalOpen(false)}
         onSimulateScan={async (tagUid) => {
           const res = await scanFossilTag(tagUid);
-          if (res.ok && res.fossil) {
+          if (res.ok && res.fossil && !isSpinosaurusAnimatedTag(res.fossil.tagUid)) {
             const dinoName = DINOS_CATALOG[res.fossil.dinoCode].nomePopular;
             setScanToast(`✨ ${res.fossil.nomeExibicao} (${dinoName}) desbloqueado!`);
             setTimeout(() => setScanToast(null), 3200);

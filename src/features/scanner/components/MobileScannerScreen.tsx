@@ -24,6 +24,10 @@ import {
 import { FossilPiece } from "@/types/dino.types";
 import { DinoAvatarSvg } from "@/components/ui/DinoAvatarSvg";
 import { useExpeditionSession } from "@/features/session/hooks/useExpeditionSession";
+import {
+  SpinosaurusDiscoveryOverlay,
+  isSpinosaurusAnimatedTag,
+} from "@/features/inventory/components/SpinosaurusDiscoveryOverlay";
 import { soundEngine } from "@/lib/audio/soundEngine";
 
 // Tipagem enxuta da Web NFC API (Chrome Android)
@@ -61,6 +65,8 @@ export function MobileScannerScreen() {
   const [manualCode, setManualCode] = useState("");
   const [muted, setMuted] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [discoveryQueue, setDiscoveryQueue] = useState<string[]>([]);
+  const [mobilePulse, setMobilePulse] = useState(false);
 
   const urlSala = searchParams.get("sala") || "";
   const [currentRoomCode, setCurrentRoomCode] = useState<string>(urlSala || session?.salaCodigo || "VALE-557");
@@ -122,9 +128,12 @@ export function MobileScannerScreen() {
       const result = await scanFossilTag(matched.tagUid);
       if (result.ok && result.fossil) {
         setLastUnlockedPiece(result.fossil);
+        if (result.newlyUnlocked && isSpinosaurusAnimatedTag(result.fossil.tagUid)) {
+          setDiscoveryQueue((prev) => [...prev, result.fossil!.tagUid]);
+        }
         setStatusMessage(
           result.newlyUnlocked
-            ? `🎉 Sucesso! ${result.fossil.nomeExibicao} enviado ao Telão!`
+            ? `🎉 Sucesso! ${result.fossil.nomeExibicao} enviado à Mochila no Telão!`
             : `✅ ${result.fossil.nomeExibicao} já estava na mochila (sincronizado)!`
         );
       }
@@ -358,11 +367,30 @@ export function MobileScannerScreen() {
           </button>
         </form>
 
+        {/* Animação 3D das peças do Espinossauro indo para a Mochila */}
+        <SpinosaurusDiscoveryOverlay
+          tagUid={discoveryQueue.length > 0 ? discoveryQueue[0] : null}
+          onArriveAtBackpack={() => {
+            setMobilePulse(true);
+            setTimeout(() => setMobilePulse(false), 850);
+          }}
+          onComplete={() => {
+            setDiscoveryQueue((prev) => prev.slice(1));
+          }}
+        />
+
         {/* Grade Informativa Completa das 15 Peças */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-display font-extrabold text-base text-amber-300">
-              🦴 Bancada de Fósseis ({unlockedTags.length}/15 Ativos)
+            <h2
+              id="dinosql-mobile-backpack-target"
+              className={`font-display font-extrabold text-base px-2.5 py-1 -ml-2.5 rounded-xl transition-all duration-300 ${
+                mobilePulse
+                  ? "bg-amber-400 text-amber-950 scale-110 ring-4 ring-amber-300/80 shadow-lg"
+                  : "text-amber-300"
+              }`}
+            >
+              🎒 Mochila ({unlockedTags.length}/15 Fósseis)
             </h2>
             <div className="flex items-center gap-1.5">
               <button
