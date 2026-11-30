@@ -1,0 +1,219 @@
+"use client";
+
+import { DinoCode } from "@/types/dino.types";
+
+class DinoSoundEngine {
+  private ctx: AudioContext | null = null;
+  private muted: boolean = false;
+
+  private ensureContext(): AudioContext | null {
+    if (typeof window === "undefined") return null;
+    if (this.muted) return null;
+    if (!this.ctx) {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext })
+          .webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+      }
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  public isMuted(): boolean {
+    return this.muted;
+  }
+
+  public setMuted(mute: boolean): void {
+    this.muted = mute;
+  }
+
+  public toggleMute(): boolean {
+    this.muted = !this.muted;
+    return this.muted;
+  }
+
+  /** Som tátil de madeira/pedra ao clicar em botões */
+  public playClick(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.exponentialRampToValueAtTime(140, now + 0.06);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.07);
+  }
+
+  /** Som magnético de encaixe de blocos Scratch */
+  public playSnap(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [420, 630].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+      gain.gain.setValueAtTime(0.2, now + idx * 0.045);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.045);
+      osc.stop(now + idx * 0.045 + 0.1);
+    });
+  }
+
+  /** Som futurista de scanner NFC quando um fóssil é desbloqueado */
+  public playScanLaser(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(1180, now + 0.18);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.34);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(2200, now);
+
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.4);
+  }
+
+  /** Aviso amigável quando faltam peças no JOIN */
+  public playGentleHint(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [330, 262].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+      gain.gain.setValueAtTime(0.18, now + idx * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.12);
+      osc.stop(now + idx * 0.12 + 0.2);
+    });
+  }
+
+  /** Fanfarra mágica estilo Vale Encantado ao despertar um dinossauro */
+  public playVictoryFanfare(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      const start = now + i * 0.11;
+      const duration = i === notes.length - 1 ? 0.55 : 0.16;
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.22, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    });
+  }
+
+  /** Rugido vocal sintetizado exclusivo para cada espécie */
+  public playDinoRoar(dino: DinoCode): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Ruído filtrado + oscilador grave/agudo personalizado por espécie
+    const bufferSize = ctx.sampleRate * 0.9;
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = Math.random() * 2 - 1;
+    }
+
+    const whiteNoise = ctx.createBufferSource();
+    whiteNoise.buffer = noiseBuffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+
+    const osc = ctx.createOscillator();
+    const oscGain = ctx.createGain();
+    const noiseGain = ctx.createGain();
+
+    if (dino === "PTER") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(920, now);
+      osc.frequency.exponentialRampToValueAtTime(480, now + 0.55);
+      filter.frequency.setValueAtTime(1400, now);
+    } else if (dino === "MOSA") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.linearRampToValueAtTime(240, now + 0.3);
+      osc.frequency.exponentialRampToValueAtTime(85, now + 0.85);
+      filter.frequency.setValueAtTime(340, now);
+    } else if (dino === "BRON") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(130, now);
+      osc.frequency.linearRampToValueAtTime(195, now + 0.4);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.85);
+      filter.frequency.setValueAtTime(300, now);
+    } else if (dino === "SPIN") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(150, now);
+      osc.frequency.exponentialRampToValueAtTime(65, now + 0.8);
+      filter.frequency.setValueAtTime(520, now);
+    } else {
+      // TRIC
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(125, now);
+      osc.frequency.linearRampToValueAtTime(165, now + 0.25);
+      osc.frequency.exponentialRampToValueAtTime(75, now + 0.75);
+      filter.frequency.setValueAtTime(420, now);
+    }
+
+    oscGain.gain.setValueAtTime(0.24, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+
+    noiseGain.gain.setValueAtTime(0.18, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+    osc.connect(oscGain);
+    oscGain.connect(ctx.destination);
+
+    whiteNoise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+
+    osc.start(now);
+    whiteNoise.start(now);
+    osc.stop(now + 0.88);
+    whiteNoise.stop(now + 0.85);
+  }
+}
+
+export const soundEngine = new DinoSoundEngine();

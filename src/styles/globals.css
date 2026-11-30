@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --vale-bg: #fdf8ec;
+  --vale-forest: #1b5e3a;
+  --vale-leaf: #2e9e5b;
+  --vale-amber: #f59e0b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--vale-bg);
+  color: #1e293b;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fundo pontilhado clássico do workspace do Scratch 3.0 */
+.scratch-grid-bg {
+  background-color: #f9f6ee;
+  background-image: radial-gradient(#cbd5e1 1.35px, transparent 1.35px);
+  background-size: 22px 22px;
+}
+
+/* Scrollbar amigável e discreta */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.04);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(43, 107, 70, 0.3);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(43, 107, 70, 0.5);
+}
+
+/* Efeito de encaixe estilo peças de quebra-cabeça Scratch */
+.scratch-notch {
+  position: relative;
+}
+
+.scratch-notch::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  bottom: -6px;
+  width: 28px;
+  height: 7px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
+  z-index: 10;
+}
