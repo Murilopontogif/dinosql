@@ -65,3 +65,16 @@ body {
   clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
   z-index: 10;
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  header,
+  main {
+    display: none !important;
+  }
+}

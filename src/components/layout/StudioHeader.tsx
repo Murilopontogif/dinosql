@@ -11,6 +11,7 @@ import {
   Sparkles,
   HelpCircle,
   RotateCcw,
+  Trophy,
 } from "lucide-react";
 import { ExpeditionSession } from "@/types/dino.types";
 import { DinoAvatarSvg } from "@/components/ui/DinoAvatarSvg";
@@ -23,6 +24,7 @@ interface StudioHeaderProps {
   onToggleHackerMode: () => void;
   onOpenScannerModal: () => void;
   onOpenGuideModal: () => void;
+  onOpenFinaleModal?: () => void;
   onConfirmExitAndReset: () => Promise<void>;
 }
 
@@ -32,6 +34,7 @@ export function StudioHeader({
   onToggleHackerMode,
   onOpenScannerModal,
   onOpenGuideModal,
+  onOpenFinaleModal,
   onConfirmExitAndReset,
 }: StudioHeaderProps) {
   const [muted, setMuted] = useState(false);
@@ -116,8 +119,12 @@ export function StudioHeader({
               🦴 {session.unlockedTags.length}/15 Fósseis
             </span>
             <span
-              className="bg-emerald-400/20 text-emerald-200 px-2.5 py-1 rounded-lg border border-emerald-300/30"
-              title="Dinossauros reconstruídos com SQL"
+              className={`px-2.5 py-1 rounded-lg border transition ${
+                session.awakenedDinos.length >= 5
+                  ? "bg-amber-400 text-amber-950 border-amber-200 shadow-sm"
+                  : "bg-emerald-400/20 text-emerald-200 border-emerald-300/30"
+              }`}
+              title="Desperte os 5 dinossauros (COUNT = 5) para liberar o Vale Encantado!"
             >
               <Sparkles className="w-3.5 h-3.5 inline mr-1 -mt-0.5" />
               {session.awakenedDinos.length}/5 Dinos
@@ -125,8 +132,23 @@ export function StudioHeader({
           </div>
         </div>
 
-        {/* Direita: Botões de Ação (Scanner NFC, Modo Hacker, Som, Sair/Resetar) */}
+        {/* Direita: Botões de Ação (Vale Encantado, QR Code, Modo, Som, Sair) */}
         <div className="flex items-center gap-2">
+          {session.awakenedDinos.length >= 5 && onOpenFinaleModal && (
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                onOpenFinaleModal();
+              }}
+              className="flex items-center gap-1.5 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 hover:brightness-105 text-amber-950 font-display font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl border-2 border-white/70 shadow-chunky animate-bounce transition min-h-[40px]"
+              title="COUNT(*) = 5! Clique para visitar os 5 dinossauros vivos no Vale Encantado e ver seu Certificado!"
+            >
+              <Trophy className="w-4 h-4 shrink-0 text-amber-900" />
+              <span>Visitar o Vale Encantado</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => {

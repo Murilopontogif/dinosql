@@ -153,15 +153,25 @@ export function useExpeditionSession(options: UseExpeditionSessionOptions = {}) 
             }
           }
 
+          const mergedAwakened =
+            prev && prev.id === srv.id && srv.unlockedTags.length > 0
+              ? Array.from(new Set([...prev.awakenedDinos, ...srv.awakenedDinos]))
+              : srv.awakenedDinos;
+
+          const mergedSession: ExpeditionSession = {
+            ...srv,
+            awakenedDinos: mergedAwakened,
+          };
+
           if (
             !prev ||
             prev.id !== srv.id ||
             prevCount !== nextCount ||
-            prev.awakenedDinos.length !== srv.awakenedDinos.length ||
+            prev.awakenedDinos.length !== mergedAwakened.length ||
             scanChanged
           ) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(srv));
-            return srv;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedSession));
+            return mergedSession;
           }
           return prev;
         });
@@ -343,6 +353,7 @@ export function useExpeditionSession(options: UseExpeditionSessionOptions = {}) 
           body: JSON.stringify({
             action: "awaken_dino",
             dinoCode,
+            awakenedDinos: session.awakenedDinos,
           }),
         });
         if (res.ok) {

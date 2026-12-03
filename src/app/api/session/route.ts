@@ -54,8 +54,11 @@ export async function POST(req: Request) {
 
     if (body?.action === "awaken_dino") {
       const code = body?.dinoCode as DinoCode;
+      const prevList: DinoCode[] = Array.isArray(body?.awakenedDinos)
+        ? body.awakenedDinos.filter((c: DinoCode) => VALID_DINOS.includes(c))
+        : [];
       if (VALID_DINOS.includes(code)) {
-        const session = markDinoAwakenedInServerSession(code);
+        const session = markDinoAwakenedInServerSession(code, prevList);
         return NextResponse.json({ session, action: "awaken_dino" });
       }
       return NextResponse.json({ error: "Dino inválido." }, { status: 400 });

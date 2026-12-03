@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Sparkles, Compass } from "lucide-react";
+import { Sparkles, Compass, Trophy, X } from "lucide-react";
 import {
   DinoCode,
   FossilPartType,
@@ -20,6 +20,7 @@ import {
   generateAnsiSql,
 } from "@/features/blockly-editor/generators/sqlGenerator";
 import { DinoStage3D } from "@/features/dino-stage/components/DinoStage3D";
+import { ValeEncantadoFinaleModal } from "@/features/dino-stage/components/ValeEncantadoFinaleModal";
 import { ScannerPairingModal } from "@/features/scanner/components/ScannerPairingModal";
 import {
   SpinosaurusDiscoveryOverlay,
@@ -115,10 +116,37 @@ export default function StudioPage() {
   const [hackerModeOpen, setHackerModeOpen] = useState(false);
   const [scannerModalOpen, setScannerModalOpen] = useState(false);
   const [guideModalOpen, setGuideModalOpen] = useState(false);
+  const [finaleModalOpen, setFinaleModalOpen] = useState(false);
+  const [showFinaleUnlockBanner, setShowFinaleUnlockBanner] = useState(false);
+  const celebratedFiveRef = useRef(false);
+  const initializedFiveRef = useRef(false);
 
   const [activeAwakenedDino, setActiveAwakenedDino] = useState<DinoCode | null>(null);
   const [lastResult, setLastResult] = useState<ReconstructionResult | null>(null);
   const [isAssembling, setIsAssembling] = useState(false);
+
+  // Detecta quando o jogador atinge COUNT(*) = 5 dinossauros despertados!
+  useEffect(() => {
+    if (isLoading || !session) return;
+    const count = session.awakenedDinos.length;
+
+    if (!initializedFiveRef.current) {
+      initializedFiveRef.current = true;
+      celebratedFiveRef.current = count >= 5;
+      return;
+    }
+
+    if (count === 0) {
+      celebratedFiveRef.current = false;
+      setShowFinaleUnlockBanner(false);
+      return;
+    }
+
+    if (count >= 5 && !celebratedFiveRef.current) {
+      celebratedFiveRef.current = true;
+      setShowFinaleUnlockBanner(true);
+    }
+  }, [isLoading, session]);
 
   const isDinoFullyCombined = Boolean(
     workspace.cranioSlot?.active &&
@@ -250,8 +278,50 @@ export default function StudioPage() {
         onToggleHackerMode={() => setHackerModeOpen((o) => !o)}
         onOpenScannerModal={() => setScannerModalOpen(true)}
         onOpenGuideModal={() => setGuideModalOpen(true)}
+        onOpenFinaleModal={() => setFinaleModalOpen(true)}
         onConfirmExitAndReset={handleExitAndReset}
       />
+
+      {/* Banner Épico quando o 5º Dinossauro é despertado (COUNT = 5) */}
+      {showFinaleUnlockBanner && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-gradient-to-r from-[#134229] via-[#1B5E3A] to-[#134229] text-white border-4 border-amber-400 px-5 py-3.5 rounded-3xl shadow-2xl flex flex-wrap items-center gap-3 max-w-xl w-[92vw] sm:w-auto justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-amber-400 text-amber-950 flex items-center justify-center shrink-0 shadow-sm">
+              <Trophy className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-[10px] font-mono font-extrabold text-amber-300 uppercase">
+                COUNT(*) = 5 CONCLUÍDO!
+              </div>
+              <div className="font-display font-extrabold text-xs sm:text-sm">
+                Os 5 Gigantes despertaram! O Parque e seu Certificado estão liberados!
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 ml-auto">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setShowFinaleUnlockBanner(false);
+                setFinaleModalOpen(true);
+              }}
+              className="bg-amber-400 hover:bg-amber-300 text-amber-950 font-display font-black text-xs px-4 py-2 rounded-xl shadow-chunky transition"
+            >
+              Visitar o Vale Encantado →
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowFinaleUnlockBanner(false)}
+              className="p-1.5 rounded-lg hover:bg-white/15 text-white/70 hover:text-white"
+              title="Fechar aviso"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Toast flutuante quando chega leitura de tag NFC do celular */}
       {scanToast && (
@@ -327,6 +397,12 @@ export default function StudioPage() {
           setActiveAwakenedDino(null);
           setLastResult(null);
         }}
+      />
+
+      <ValeEncantadoFinaleModal
+        open={finaleModalOpen}
+        session={session}
+        onClose={() => setFinaleModalOpen(false)}
       />
 
       <GuideModal open={guideModalOpen} onClose={() => setGuideModalOpen(false)} />

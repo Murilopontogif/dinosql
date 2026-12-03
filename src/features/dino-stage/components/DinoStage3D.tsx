@@ -32,7 +32,7 @@ interface DinoStage3DProps {
 }
 
 /** Constrói malha 3D estilizada e articulada para cada um dos 5 dinossauros */
-function buildProceduralDino(
+export function buildProceduralDino(
   codigo: DinoCode,
   wireframe: boolean
 ): {

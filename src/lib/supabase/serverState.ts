@@ -103,11 +103,15 @@ export function setAllTagsInServerSession(unlockAll: boolean): ExpeditionSession
   return updated;
 }
 
-export function markDinoAwakenedInServerSession(dinoCode: DinoCode): ExpeditionSession | null {
+export function markDinoAwakenedInServerSession(
+  dinoCode: DinoCode,
+  clientAwakened: DinoCode[] = []
+): ExpeditionSession | null {
   const session = globalForDino.__dinoSqlStore!.activeSession;
   if (!session) return null;
-  if (!session.awakenedDinos.includes(dinoCode)) {
-    session.awakenedDinos = [...session.awakenedDinos, dinoCode];
-  }
+  const merged = Array.from(
+    new Set<DinoCode>([...session.awakenedDinos, ...clientAwakened, dinoCode])
+  );
+  session.awakenedDinos = merged;
   return session;
 }
