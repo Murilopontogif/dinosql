@@ -12,22 +12,107 @@ export const SPINOSAURUS_STL_PARTS: Record<
     stlUrl: string;
     titulo: string;
     subtitulo: string;
+    rimColor: number;
   }
 > = {
+  // Triceratops
+  TRIC_CRANIO: {
+    stlUrl: "/assets/models/triceratops/cabeca.stl",
+    titulo: "Crânio de Triceratops",
+    subtitulo: "Chifres e Escudo Ósseo • Fóssil 3D",
+    rimColor: 0xf97316,
+  },
+  TRIC_CORPO: {
+    stlUrl: "/assets/models/triceratops/corpo.stl",
+    titulo: "Corpo & Patas de Triceratops",
+    subtitulo: "Torso e Patas Robustas • Fóssil 3D",
+    rimColor: 0xf97316,
+  },
+  TRIC_CAUDA: {
+    stlUrl: "/assets/models/triceratops/cauda.stl",
+    titulo: "Cauda de Triceratops",
+    subtitulo: "Cauda de Equilíbrio • Fóssil 3D",
+    rimColor: 0xf97316,
+  },
+
+  // Spinossauro
   SPIN_CRANIO: {
     stlUrl: "/assets/models/espinossauro/cabeca.stl",
     titulo: "Crânio de Spinossauro",
     subtitulo: "Focinho de Pescador • Fóssil 3D",
+    rimColor: 0x34d399,
   },
   SPIN_CORPO: {
     stlUrl: "/assets/models/espinossauro/corpo.stl",
     titulo: "Corpo & Patas de Spinossauro",
     subtitulo: "Vela Dorsal Gigante • Fóssil 3D",
+    rimColor: 0x34d399,
   },
   SPIN_CAUDA: {
     stlUrl: "/assets/models/espinossauro/cauda.stl",
     titulo: "Cauda de Spinossauro",
     subtitulo: "Cauda em Remo • Fóssil 3D",
+    rimColor: 0x34d399,
+  },
+
+  // Pterodátilo
+  PTER_CRANIO: {
+    stlUrl: "/assets/models/pterodatilo/cabeca.stl",
+    titulo: "Crânio de Pterodátilo",
+    subtitulo: "Bico Longo e Crista • Fóssil 3D",
+    rimColor: 0xfbbf24,
+  },
+  PTER_CORPO: {
+    stlUrl: "/assets/models/pterodatilo/corpo.stl",
+    titulo: "Corpo & Patas de Pterodátilo",
+    subtitulo: "Ossos Leves e Asas • Fóssil 3D",
+    rimColor: 0xfbbf24,
+  },
+  PTER_CAUDA: {
+    stlUrl: "/assets/models/pterodatilo/cauda.stl",
+    titulo: "Cauda de Pterodátilo",
+    subtitulo: "Garras e Leme Caudal • Fóssil 3D",
+    rimColor: 0xfbbf24,
+  },
+
+  // Mosassauro
+  MOSA_CRANIO: {
+    stlUrl: "/assets/models/mosassauro/cabeca.stl",
+    titulo: "Crânio de Mosassauro",
+    subtitulo: "Mandíbula Marinha • Fóssil 3D",
+    rimColor: 0x38bdf8,
+  },
+  MOSA_CORPO: {
+    stlUrl: "/assets/models/mosassauro/corpo.stl",
+    titulo: "Corpo & Patas de Mosassauro",
+    subtitulo: "Costelas e Nadadeiras • Fóssil 3D",
+    rimColor: 0x38bdf8,
+  },
+  MOSA_CAUDA: {
+    stlUrl: "/assets/models/mosassauro/cauda.stl",
+    titulo: "Cauda de Mosassauro",
+    subtitulo: "Cauda Hidrodinâmica • Fóssil 3D",
+    rimColor: 0x38bdf8,
+  },
+
+  // Brontossauro
+  BRON_CRANIO: {
+    stlUrl: "/assets/models/brontossauro/cabeca.stl",
+    titulo: "Crânio de Brontossauro",
+    subtitulo: "Cabeça e Pescoço Longo • Fóssil 3D",
+    rimColor: 0x84cc16,
+  },
+  BRON_CORPO: {
+    stlUrl: "/assets/models/brontossauro/corpo.stl",
+    titulo: "Corpo & Patas de Brontossauro",
+    subtitulo: "Tronco Gigante e Patas • Fóssil 3D",
+    rimColor: 0x84cc16,
+  },
+  BRON_CAUDA: {
+    stlUrl: "/assets/models/brontossauro/cauda.stl",
+    titulo: "Cauda de Brontossauro",
+    subtitulo: "Cauda Chicote • Fóssil 3D",
+    rimColor: 0x84cc16,
   },
 };
 
@@ -133,10 +218,10 @@ export function SpinosaurusDiscoveryOverlay({
       timers.push(flyTimer);
     };
 
-    // Fallback caso a rede demore mais de 650ms para carregar o STL
+    // Fallback caso a rede demore mais de 1.2s para carregar o STL
     const fallbackStartTimer = setTimeout(() => {
       startFlightSequence();
-    }, 650);
+    }, 1200);
     timers.push(fallbackStartTimer);
 
     if (container) {
@@ -160,7 +245,7 @@ export function SpinosaurusDiscoveryOverlay({
       keyLight.position.set(2.8, 3.6, 5.5);
       scene.add(keyLight);
 
-      const rimLight = new THREE.PointLight(0x34d399, 1.6, 15);
+      const rimLight = new THREE.PointLight(partInfo.rimColor, 1.7, 15);
       rimLight.position.set(-3.5, -1.8, 3.2);
       scene.add(rimLight);
 
