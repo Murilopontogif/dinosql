@@ -78,3 +78,13 @@ body {
     display: none !important;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vale-glow {
+    animation: vale-glow 4s ease-in-out infinite;
+  }
+  @keyframes vale-glow {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.08); }
+  }
+}

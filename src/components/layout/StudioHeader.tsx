@@ -158,8 +158,8 @@ export function StudioHeader({
                 soundEngine.playClick();
                 onOpenFinaleModal();
               }}
-              className="flex items-center gap-1.5 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 hover:brightness-105 text-amber-950 font-display font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl border-2 border-white/70 shadow-chunky animate-bounce transition min-h-[40px]"
-              title="COUNT(*) = 5! Clique para visitar os 5 dinossauros vivos no Vale Encantado e ver seu Certificado!"
+              className="flex items-center gap-1.5 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 hover:brightness-105 text-amber-950 font-display font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl border-2 border-white/70 shadow-chunky vale-glow transition min-h-[40px]"
+              title="COUNT(*) = 5! Clique para visitar os 5 dinossauros vivos no Vale Encantado!"
             >
               <Trophy className="w-4 h-4 shrink-0 text-amber-900" />
               <span>Visitar o Vale Encantado</span>

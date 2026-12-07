@@ -296,7 +296,7 @@ export default function StudioPage() {
                 COUNT(*) = 5 CONCLUÍDO!
               </div>
               <div className="font-display font-extrabold text-xs sm:text-sm">
-                Os 5 Gigantes despertaram! O Parque e seu Certificado estão liberados!
+                Os 5 Gigantes despertaram! O Vale Encantado está aberto!
               </div>
             </div>
           </div>

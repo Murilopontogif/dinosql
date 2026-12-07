@@ -28,6 +28,59 @@ class DinoSoundEngine {
     return this.muted;
   }
 
+  public startValeMusic(): (() => void) | undefined {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const mix = ctx.createGain();
+    mix.gain.value = 0.14;
+    mix.connect(ctx.destination);
+
+    // Quatro compassos em 6/8, com baixo suave e melodia dedilhada.
+    const bass = [48, 45, 53, 55];
+    const melody = [
+      [64, 67, 72, 71, 67, 64],
+      [64, 69, 72, 0, 69, 67],
+      [65, 69, 72, 74, 72, 69],
+      [67, 71, 74, 0, 71, 67],
+    ];
+    const playNote = (pitch: number, at: number, length: number, tone: OscillatorType) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = tone;
+      osc.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.34, at + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+      osc.connect(gain);
+      gain.connect(mix);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      osc.start(at);
+      osc.stop(at + length);
+    };
+    let bar = 0;
+    let nextBar = ctx.currentTime + 0.03;
+    const step = 0.23;
+    const schedule = () => {
+      if (ctx.currentTime + 0.15 < nextBar) return;
+      const at = Math.max(nextBar, ctx.currentTime);
+      if (!this.muted) {
+        playNote(bass[bar], at, step * 5, "sine");
+        melody[bar].forEach((pitch, i) => {
+          if (pitch) playNote(pitch, at + i * step, step * 1.4, "triangle");
+        });
+      }
+      nextBar = at + 6 * step;
+      bar = (bar + 1) % melody.length;
+    };
+    schedule();
+    const timer = window.setInterval(schedule, 100);
+    return () => {
+      window.clearInterval(timer);
+      mix.gain.setTargetAtTime(0, ctx.currentTime, 0.018);
+      window.setTimeout(() => mix.disconnect(), 120);
+    };
+  }
+
   public setMuted(mute: boolean): void {
     this.muted = mute;
   }
