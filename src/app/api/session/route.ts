@@ -5,6 +5,7 @@ import {
   markDinoAwakenedInServerSession,
   resetServerSession,
   setAllTagsInServerSession,
+  unlockAllDinosAndFossilsInServerSession,
   unlockTagInServerSession,
 } from "@/lib/supabase/serverState";
 import { getFossilByTag } from "@/lib/dinosData";
@@ -45,6 +46,11 @@ export async function POST(req: Request) {
     if (body?.action === "unlock_all") {
       const session = setAllTagsInServerSession(true);
       return NextResponse.json({ session, action: "unlock_all" });
+    }
+
+    if (body?.action === "unlock_all_dinos_test") {
+      const session = unlockAllDinosAndFossilsInServerSession();
+      return NextResponse.json({ session, action: "unlock_all_dinos_test" });
     }
 
     if (body?.action === "reset_fossils") {

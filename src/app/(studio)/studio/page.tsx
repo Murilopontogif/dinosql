@@ -53,6 +53,7 @@ export default function StudioPage() {
     resetAndExitSession,
     scanFossilTag,
     unlockAllFossils,
+    unlockAllDinosForTest,
     resetOnlyFossils,
     markDinoAwakened,
   } = useExpeditionSession({
@@ -279,6 +280,7 @@ export default function StudioPage() {
         onOpenScannerModal={() => setScannerModalOpen(true)}
         onOpenGuideModal={() => setGuideModalOpen(true)}
         onOpenFinaleModal={() => setFinaleModalOpen(true)}
+        onUnlockAllDinosTest={unlockAllDinosForTest}
         onConfirmExitAndReset={handleExitAndReset}
       />
 

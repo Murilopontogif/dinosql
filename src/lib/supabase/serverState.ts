@@ -115,3 +115,20 @@ export function markDinoAwakenedInServerSession(
   session.awakenedDinos = merged;
   return session;
 }
+
+export function unlockAllDinosAndFossilsInServerSession(): ExpeditionSession {
+  let session = globalForDino.__dinoSqlStore!.activeSession;
+  if (!session || !session.ativa) {
+    session = createServerSession("Explorador do Vale", "BRON");
+  }
+  const allDinos: DinoCode[] = ["TRIC", "SPIN", "PTER", "MOSA", "BRON"];
+  const updated: ExpeditionSession = {
+    ...session,
+    unlockedTags: ALL_FOSSILS.map((f) => f.tagUid),
+    awakenedDinos: allDinos,
+    lastScannedTag: "ALL_FOSSILS",
+    lastScannedAt: Date.now(),
+  };
+  globalForDino.__dinoSqlStore!.activeSession = updated;
+  return updated;
+}

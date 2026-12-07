@@ -25,6 +25,7 @@ interface StudioHeaderProps {
   onOpenScannerModal: () => void;
   onOpenGuideModal: () => void;
   onOpenFinaleModal?: () => void;
+  onUnlockAllDinosTest?: () => Promise<void>;
   onConfirmExitAndReset: () => Promise<void>;
 }
 
@@ -35,6 +36,7 @@ export function StudioHeader({
   onOpenScannerModal,
   onOpenGuideModal,
   onOpenFinaleModal,
+  onUnlockAllDinosTest,
   onConfirmExitAndReset,
 }: StudioHeaderProps) {
   const [muted, setMuted] = useState(false);
@@ -132,8 +134,23 @@ export function StudioHeader({
           </div>
         </div>
 
-        {/* Direita: Botões de Ação (Vale Encantado, QR Code, Modo, Som, Sair) */}
+        {/* Direita: Botões de Ação (Teste, Vale Encantado, QR Code, Modo, Som, Sair) */}
         <div className="flex items-center gap-2">
+          {session.awakenedDinos.length < 5 && onUnlockAllDinosTest && (
+            <button
+              type="button"
+              onClick={async () => {
+                soundEngine.playVictoryFanfare();
+                await onUnlockAllDinosTest();
+              }}
+              className="flex items-center gap-1.5 bg-sky-400 hover:bg-sky-300 text-sky-950 font-display font-extrabold text-xs px-3 py-2 rounded-xl border-2 border-dashed border-sky-900/40 shadow-chunky active:translate-y-0.5 transition min-h-[40px]"
+              title="Botão Temporário de Teste: Libera todos os 15 fósseis e os 5 dinossauros"
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span>Liberar Dinos (Teste)</span>
+            </button>
+          )}
+
           {session.awakenedDinos.length >= 5 && onOpenFinaleModal && (
             <button
               type="button"

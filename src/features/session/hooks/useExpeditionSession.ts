@@ -377,6 +377,37 @@ export function useExpeditionSession(options: UseExpeditionSessionOptions = {}) 
     [persistAndBroadcast, session]
   );
 
+  const unlockAllDinosForTest = useCallback(async () => {
+    const allDinos: DinoCode[] = ["TRIC", "SPIN", "PTER", "MOSA", "BRON"];
+    const allTags = ALL_FOSSILS.map((f) => f.tagUid);
+    try {
+      const res = await fetch("/api/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "unlock_all_dinos_test" }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        lastSeenScanRef.current = data.session.lastScannedAt ?? Date.now();
+        persistAndBroadcast({
+          ...data.session,
+          unlockedTags: allTags,
+          awakenedDinos: allDinos,
+        });
+        return;
+      }
+    } catch {
+      // Fallback local
+    }
+    if (!session) return;
+    persistAndBroadcast({
+      ...session,
+      unlockedTags: allTags,
+      awakenedDinos: allDinos,
+      lastScannedAt: Date.now(),
+    });
+  }, [persistAndBroadcast, session]);
+
   return {
     session,
     isLoading,
@@ -385,6 +416,7 @@ export function useExpeditionSession(options: UseExpeditionSessionOptions = {}) 
     resetAndExitSession,
     scanFossilTag,
     unlockAllFossils,
+    unlockAllDinosForTest,
     resetOnlyFossils,
     markDinoAwakened,
   };
