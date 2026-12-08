@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { disposeDinoScene, replaceDinoModel } from "./dinoModels";
 import {
   Flag,
   OctagonX,
@@ -461,7 +462,9 @@ export function DinoStage3D({
 
     // O DINOSSAURO SÓ APARECE SE AS 3 PARTES FOREM COMBINADAS CORRETAMENTE
     let dinoRoot: THREE.Group | null = null;
-    let animParts: any = {};
+    let animParts: ReturnType<typeof buildProceduralDino>["animParts"] = {};
+    let importedModel: THREE.Group | undefined;
+    let cancelModel = () => {};
 
     if (canShowDino) {
       const wireframe = !isAwakened;
@@ -469,6 +472,10 @@ export function DinoStage3D({
       dinoRoot = built.root;
       animParts = built.animParts;
       scene.add(dinoRoot);
+      cancelModel = replaceDinoModel(displayedCode, dinoRoot, (model) => {
+        animParts = {};
+        importedModel = model;
+      });
     }
 
     // Controle de rotação orbital com mouse/toque
@@ -527,6 +534,13 @@ export function DinoStage3D({
         roarBoostRef.current = Math.max(0, roarBoostRef.current - 0.025);
       }
 
+      if (importedModel) {
+        importedModel.position.y = displayedCode === "MOSA"
+          ? 0.4 + Math.sin(t * 2.4) * 0.08
+          : Math.max(0, Math.sin(t * 3)) * 0.025 * roarAmp;
+        importedModel.rotation.z = Math.sin(t * 2.4) * 0.025 * roarAmp;
+      }
+
       if (animParts.head) {
         animParts.head.rotation.z = Math.sin(t * 3.2) * 0.07 * roarAmp;
       }
@@ -558,7 +572,10 @@ export function DinoStage3D({
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("resize", handleResize);
+      cancelModel();
+      disposeDinoScene(scene);
       renderer.dispose();
+      dom.remove();
     };
   }, [displayedCode, isAwakened, canShowDino, fullscreen]);
 

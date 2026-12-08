@@ -7,6 +7,7 @@ import { DinoCode, ExpeditionSession } from "@/types/dino.types";
 import { DINO_LIST } from "@/lib/dinosData";
 import { DinoAvatarSvg } from "@/components/ui/DinoAvatarSvg";
 import { buildProceduralDino } from "./DinoStage3D";
+import { disposeDinoScene, replaceDinoModel } from "./dinoModels";
 import { soundEngine } from "@/lib/audio/soundEngine";
 
 interface ValeEncantadoFinaleModalProps {
@@ -236,7 +237,12 @@ export function ValeEncantadoFinaleModal({
       built.root.rotation.y = cfg.rotY;
       built.root.scale.setScalar(cfg.scale);
       worldGroup.add(built.root);
-      return { ...cfg, ...built };
+      const dino = { ...cfg, ...built, importedModel: undefined as THREE.Group | undefined };
+      const cancelModel = replaceDinoModel(cfg.code, built.root, (model) => {
+        dino.animParts = {};
+        dino.importedModel = model;
+      });
+      return { dino, cancelModel };
     });
 
     // Controle orbital interativo em 360° (mouse e touch)
@@ -277,7 +283,7 @@ export function ValeEncantadoFinaleModal({
 
 
       // Anima individualmente cada um dos 5 gigantes no seu habitat!
-      spawnedDinos.forEach((d) => {
+      spawnedDinos.forEach(({ dino: d }) => {
         const localT = t + d.phaseOffset;
 
         if (d.code === "PTER") {
@@ -297,7 +303,10 @@ export function ValeEncantadoFinaleModal({
           }
         } else if (d.code === "MOSA") {
           // Nado ondulante na lagoa azul
-          d.root.position.y = -0.44 + Math.sin(localT * 2.6) * 0.09;
+          d.root.position.y = (d.importedModel ? 0.14 : -0.44) + Math.sin(localT * 2.6) * 0.09;
+          if (d.importedModel) {
+            d.importedModel.rotation.y = Math.sin(localT * 2.6) * 0.12;
+          }
           if (d.animParts.tail) {
             d.animParts.tail.rotation.y = Math.sin(localT * 4.2) * 0.35;
           }
@@ -342,9 +351,10 @@ export function ValeEncantadoFinaleModal({
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("resize", handleResize);
-      pGeo.dispose();
-      pMat.dispose();
+      spawnedDinos.forEach(({ cancelModel }) => cancelModel());
+      disposeDinoScene(scene);
       renderer.dispose();
+      dom.remove();
     };
   }, [open]);
 
