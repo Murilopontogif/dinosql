@@ -7,6 +7,7 @@ const models: Partial<Record<DinoCode, { name: string; size: number }>> = {
   SPIN: { name: "espinossauro", size: 3.5 },
   MOSA: { name: "mosassauro", size: 3.6 },
   BRON: { name: "brontossauro", size: 3.7 },
+  PTER: { name: "pterodatilo", size: 3.6 },
 };
 
 export function disposeDinoScene(root: THREE.Object3D) {
@@ -40,7 +41,7 @@ export function disposeDinoScene(root: THREE.Object3D) {
 export function replaceDinoModel(
   code: DinoCode,
   root: THREE.Group,
-  onReplaced: (model: THREE.Group) => void
+  onReplaced: (model: THREE.Group, mixer?: THREE.AnimationMixer) => void
 ): () => void {
   const entry = models[code];
   if (!entry) return () => {};
@@ -49,8 +50,9 @@ export function replaceDinoModel(
   root.clear();
 
   let cancelled = false;
+  let mixer: THREE.AnimationMixer | undefined;
   const url = `/assets/models/${entry.name}/${entry.name}.glb`;
-  new GLTFLoader().load(url, ({ scene }) => {
+  new GLTFLoader().load(url, ({ scene, animations }) => {
     if (cancelled) {
       disposeDinoScene(scene);
       return;
@@ -66,10 +68,21 @@ export function replaceDinoModel(
     const model = new THREE.Group();
     model.add(scene);
     root.add(model);
-    onReplaced(model);
+    const flight = THREE.AnimationClip.findByName(animations, "Voo");
+    if (flight) {
+      mixer = new THREE.AnimationMixer(scene);
+      mixer.clipAction(flight).play();
+    }
+    onReplaced(model, mixer);
   }, undefined, (error) => {
     if (!cancelled) console.warn("Falha ao carregar o modelo do DinoSQL", url, error);
   });
 
-  return () => { cancelled = true; };
+  return () => {
+    cancelled = true;
+    if (mixer) {
+      mixer.stopAllAction();
+      mixer.uncacheRoot(mixer.getRoot());
+    }
+  };
 }

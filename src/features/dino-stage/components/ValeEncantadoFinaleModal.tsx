@@ -237,10 +237,11 @@ export function ValeEncantadoFinaleModal({
       built.root.rotation.y = cfg.rotY;
       built.root.scale.setScalar(cfg.scale);
       worldGroup.add(built.root);
-      const dino = { ...cfg, ...built, importedModel: undefined as THREE.Group | undefined };
-      const cancelModel = replaceDinoModel(cfg.code, built.root, (model) => {
+      const dino = { ...cfg, ...built, importedModel: undefined as THREE.Group | undefined, mixer: undefined as THREE.AnimationMixer | undefined };
+      const cancelModel = replaceDinoModel(cfg.code, built.root, (model, mixer) => {
         dino.animParts = {};
         dino.importedModel = model;
+        dino.mixer = mixer;
       });
       return { dino, cancelModel };
     });
@@ -274,7 +275,8 @@ export function ValeEncantadoFinaleModal({
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      const delta = clock.getDelta();
+      const t = clock.elapsedTime;
 
       if (!isDragging) {
         userAngleY += 0.0022;
@@ -285,6 +287,7 @@ export function ValeEncantadoFinaleModal({
       // Anima individualmente cada um dos 5 gigantes no seu habitat!
       spawnedDinos.forEach(({ dino: d }) => {
         const localT = t + d.phaseOffset;
+        d.mixer?.update(delta);
 
         if (d.code === "PTER") {
           // Voo circular majestoso sobre o Vale Encantado
@@ -293,7 +296,7 @@ export function ValeEncantadoFinaleModal({
           d.root.position.x = Math.cos(orbitAngle) * orbitRadius;
           d.root.position.z = Math.sin(orbitAngle) * orbitRadius;
           d.root.position.y = 2.45 + Math.sin(t * 2.5) * 0.22;
-          d.root.rotation.y = -orbitAngle + Math.PI;
+          d.root.rotation.y = -orbitAngle + (d.importedModel ? 0 : Math.PI);
           d.root.rotation.z = 0.14;
 
           if (d.animParts.leftWing && d.animParts.rightWing) {

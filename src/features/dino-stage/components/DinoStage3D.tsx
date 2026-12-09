@@ -464,6 +464,7 @@ export function DinoStage3D({
     let dinoRoot: THREE.Group | null = null;
     let animParts: ReturnType<typeof buildProceduralDino>["animParts"] = {};
     let importedModel: THREE.Group | undefined;
+    let mixer: THREE.AnimationMixer | undefined;
     let cancelModel = () => {};
 
     if (canShowDino) {
@@ -472,9 +473,10 @@ export function DinoStage3D({
       dinoRoot = built.root;
       animParts = built.animParts;
       scene.add(dinoRoot);
-      cancelModel = replaceDinoModel(displayedCode, dinoRoot, (model) => {
+      cancelModel = replaceDinoModel(displayedCode, dinoRoot, (model, modelMixer) => {
         animParts = {};
         importedModel = model;
+        mixer = modelMixer;
       });
     }
 
@@ -517,7 +519,9 @@ export function DinoStage3D({
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      const delta = clock.getDelta();
+      const t = clock.elapsedTime;
+      mixer?.update(delta);
 
       if (!isDragging) {
         manualYaw += isAwakened ? 0.0065 : 0.0035;
